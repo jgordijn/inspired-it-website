@@ -7,7 +7,6 @@ tags:
   - AI
   - Workflow
 cover: /images/pull-requests-died.png
-publish_status: draft
 ---
 
 Last year I wrote [2026: The Year the IDE Died](/blog/the-death-of-the-ide/). The end of 2026 is near and if you are still using an IDE today then you're doing something wrong. This year I didn't open my IDE once and even the editor is becoming obsolete. But the IDE is not the only thing that is dying. The pull request is next.
