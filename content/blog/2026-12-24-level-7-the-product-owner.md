@@ -28,7 +28,7 @@ That last part is essential. Reading the code is a thing of the past. We need pr
 
 ## One thread per feature
 
-With this new setup, it is a lot easier to work on multiple features at the same time. Each feature is a thread in [T3 Code](https://t3.codes) and has its own context. It gives me a better overview. When a thread is done, I look at the proof and if I'm happy with it, I let it merge to main. T3 Code helps me here, as it gives me a good overview of the threads that are running. When it is completed, I settle the thread and then it is out of my active view.
+With this new setup, it is a lot easier to work on multiple features at the same time. Each feature is a thread in [T3 Code](https://t3.codes) and has its own context. When a thread is done, I look at the proof and if I'm happy with it, I let it merge to main. T3 Code helps me here, as it gives me a good overview of the threads that are running. When it is completed, I settle the thread and then it is out of my active view.
 
 ## Make ambitious wishes
 
