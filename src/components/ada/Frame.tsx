@@ -24,7 +24,7 @@ function Switcher({ id, section, slug }: Pick<FrameProps, 'id' | 'section' | 'sl
   return (
     <nav aria-label="Ontwerpen" lang="nl" className="ada-ui fixed z-20 bottom-3 right-3 sm:bottom-5 sm:right-5 flex items-center bg-[#1a1b20]/95 text-white border border-white/30 rounded-full p-0.5 shadow-lg backdrop-blur-md print:hidden">
       <a href={link(previous.id, target)} className="grid place-items-center h-9 w-9 rounded-full hover:bg-white/20" aria-label={'Vorig ontwerp, ' + previous.name}><Icon name="left" className="h-4 w-4" /></a>
-      <a href={GALLERY + '#A' + (index + 1)} className="flex items-center gap-2 h-9 px-2.5 text-xs font-bold rounded-full hover:bg-white/20" title="Alle ontwerpen" aria-label="Alle ontwerpen">
+      <a href={GALLERY + '#A' + (index + 1)} className="flex items-center gap-2 h-9 px-2.5 text-xs font-bold rounded-full hover:bg-white/20" title="Alle ontwerpen" aria-label={`A${index + 1} · Alle ontwerpen`}>
         <Icon name="grid" className="w-4 h-4" /> A{index + 1}
       </a>
       <a href={link(next.id, target)} className="grid place-items-center h-9 w-9 rounded-full hover:bg-white/20" aria-label={'Volgend ontwerp, ' + next.name}><Icon name="right" className="h-4 w-4" /></a>

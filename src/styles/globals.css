@@ -645,12 +645,20 @@ lang-tabs > tab.active {
   .ada-prose :not(pre) > code { @apply bg-[var(--panel)] text-[0.85em] p-1 rounded; }
   .ada-prose hr { @apply border-[var(--rule)]; }
   .ada-prose img { @apply h-auto; }
-  .ada-prose .mermaid-rendered { @apply bg-white; }
-  .ada-prose .admonition { @apply bg-[var(--panel)] text-[var(--ink)]; }
-  .ada-prose .admonition-title,
-  .ada-prose .lang-tabs-toggle button.active { @apply text-[var(--accent)]; }
-  .ada-prose .lang-tabs-toggle button,
-  .ada-prose lang-tabs > tab.active { @apply text-[var(--muted)]; }
+  .ada-prose img[style*="max-width"] { @apply w-full; }
+  /* Mermaid follows the device theme, even in a fixed light or dark concept. */
+  [data-ada] .ada-prose .mermaid-diagram.mermaid-rendered { @apply bg-white; }
+  @media (prefers-color-scheme: dark) {
+    [data-ada] .ada-prose .mermaid-diagram.mermaid-rendered { @apply bg-[#191d25]; }
+    [data-ada] .ada-prose .mermaid-rendered .edgeLabel foreignObject { @apply text-white; }
+  }
+  .ada-prose .hljs :is(.hljs-comment, .hljs-quote) { @apply text-[#a2aab9]; }
+  .ada-prose .hljs :is(.hljs-section, .hljs-subst, .hljs-deletion, .hljs-selector-tag, .hljs-name) { @apply text-[#fa8c99]; }
+  [data-ada] .ada-prose .admonition { @apply bg-[var(--panel)] text-[var(--ink)]; }
+  [data-ada] .ada-prose .admonition .admonition-title,
+  [data-ada] .ada-prose .lang-tabs-toggle button.active { @apply text-[var(--accent)]; }
+  [data-ada] .ada-prose lang-tabs .lang-tabs-toggle button,
+  [data-ada] .ada-prose lang-tabs > tab.active { @apply text-[var(--muted)]; }
 }
 @layer components {
   [data-ada="gazette"] .ada-article > p:first-child::first-letter {

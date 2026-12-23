@@ -11,7 +11,7 @@ import { Archive, Article } from '@/components/ada/Reading';
 import { About, Contact, Events, Moments } from '@/components/ada/Sections';
 import Signal from '@/components/ada/Signal';
 import { CONCEPTS, SECTIONS, link } from '@/components/ada/catalog';
-import { getBlogPosts } from '@/utils/blog';
+import { getBlogPosts, shouldShowDrafts } from '@/utils/blog';
 import { getEvents } from '@/utils/events';
 import { getMoments } from '@/utils/moments';
 import type { GetStaticPaths, GetStaticProps } from 'next';
@@ -63,7 +63,6 @@ export default function Preview({ id, content, latest }: PreviewProps) {
     <>
       <Head>
         <title>{`${title} | Inspired IT · ${label}`}</title>
-        <meta name="robots" content="noindex, nofollow" />
       </Head>
       <Frame id={id} section={section} latest={latest} slug={post?.slug}>
         <PageContent id={id} content={content} />
@@ -82,6 +81,7 @@ function articles(): BlogPost[] {
 }
 
 export const getStaticPaths: GetStaticPaths = () => {
+  if (!shouldShowDrafts()) return { paths: [], fallback: false };
   const pages = [[], ...Object.keys(SECTIONS).map(section => [section]), ...articles().map(post => ['blog', post.slug])];
   return { paths: CONCEPTS.flatMap(({ id }) => pages.map(path => ({ params: { id, path } }))), fallback: false };
 };
@@ -91,10 +91,13 @@ function summary({ title, slug, description, tags, date, readingTime }: BlogPost
 }
 
 function localLinks(id: Concept, html: string): string {
-  return html.replace(/href="\/(blog|events|moments|about|contact)(?=[/"])/g, `href="${link(id)}$1`);
+  return html
+    .replace(/href="\/(blog|events|moments|about|contact)(?=[/"])/g, `href="${link(id)}$1`)
+    .replace(/<pre(?=[ >])/g, '<pre tabindex="0"');
 }
 
 export const getStaticProps: GetStaticProps<PreviewProps> = ({ params }) => {
+  if (!shouldShowDrafts()) return { notFound: true };
   const id = CONCEPTS.find(item => item.id === params?.id)?.id;
   const [section, slug] = Array.isArray(params?.path) ? params.path : [];
   const posts = articles();
@@ -107,7 +110,13 @@ export const getStaticProps: GetStaticProps<PreviewProps> = ({ params }) => {
     const index = posts.findIndex(post => post.slug === slug);
     const post = posts[index];
     if (!post) return { notFound: true };
-    const html = localLinks(id, post.html.replace(/^<h1>.*?<\/h1>\s*/, ''));
+    // Older posts may repeat the page title or use h1 for sections.
+    const normalize = (text: string) => text.replace(/[^\p{L}\d]/gu, '');
+    const body = post.html
+      .replace(/^<h1>(.*?)<\/h1>\s*/, (match, heading: string) =>
+        normalize(heading) === normalize(post.title) ? '' : match)
+      .replace(/<(\/?)h1>/g, '<$1h2>');
+    const html = localLinks(id, body);
     content = {
       view: 'article',
       post: { ...summary(post), html, author: post.author, cover: post.cover },

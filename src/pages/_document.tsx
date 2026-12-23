@@ -1,8 +1,11 @@
 import { Html, Head, Main, NextScript } from 'next/document';
+import { isDesignPreview } from '@/utils/designPreview';
+import type { DocumentProps } from 'next/document';
 
-export default function Document() {
+export default function Document({ __NEXT_DATA__ }: DocumentProps) {
+  const page = __NEXT_DATA__.page;
   return (
-    <Html lang="en" suppressHydrationWarning>
+    <Html lang={page === '/compare' ? 'nl' : 'en'} suppressHydrationWarning>
       <Head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -11,7 +14,7 @@ export default function Document() {
         {/* SEO Meta Tags - page-specific description/title handled by Layout */}
         <meta name="keywords" content="AI, Claude, OpenCode, Kotlin, Java, Software Architecture, Software Development, IT Consulting, Cloud" />
         <meta name="author" content="Jeroen Gordijn" />
-        <meta name="robots" content="index, follow" />
+        <meta name="robots" content={isDesignPreview(page) ? 'noindex, nofollow' : 'index, follow'} />
 
         {/* Open Graph / Social Media - page-specific og:title/description/url handled by Layout */}
         <meta property="og:type" content="website" />

@@ -71,13 +71,13 @@ function Wave() {
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_60%_50%,#0f2c48_0%,transparent_65%)] opacity-70" />
       <div aria-hidden="true" className="absolute inset-0 [background-image:linear-gradient(to_right,#95bae513_1px,transparent_1px),linear-gradient(to_bottom,#95bae513_1px,transparent_1px)] bg-[size:60px_60px] [mask-image:linear-gradient(90deg,transparent,black_42%)]" />
       <canvas ref={ref} aria-hidden="true" width="1720" height="1100" className="relative w-full bg-[url('/images/ada/wave.webp')] bg-cover" />
-      <button onClick={() => setPlaying(!playing)} aria-label={playing ? 'Pause wave' : 'Play wave'}
-        className="absolute bottom-5 right-[6vw] flex items-center gap-3 text-xs font-mono text-[var(--muted)] hover:text-[var(--accent)]">
+      <div className="absolute bottom-5 right-[6vw] flex items-center gap-3 text-xs font-mono text-[var(--muted)]">
         <span aria-hidden="true">FIG. 01</span>
-        <span className="grid place-items-center w-10 h-10 border border-[var(--rule)] rounded-full bg-[var(--paper)]">
+        <button onClick={() => setPlaying(!playing)} aria-label={playing ? 'Pause wave' : 'Play wave'}
+          className="grid place-items-center w-10 h-10 border border-[var(--rule)] rounded-full bg-[var(--paper)] hover:text-[var(--accent)]">
           <Icon name={playing ? 'pause' : 'play'} className="h-4 w-4" />
-        </span>
-      </button>
+        </button>
+      </div>
     </div>
   );
 }

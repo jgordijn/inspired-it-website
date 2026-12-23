@@ -66,8 +66,11 @@ function Menu({ id, current }: Pick<NavigationProps, 'id' | 'current'>) {
         event.currentTarget.querySelector('button')?.focus();
       }
     }}>
-      <button type="button" aria-label="Menu" aria-expanded={open} aria-controls="concept-menu"
-        className="flex items-center justify-center w-11 h-11 -mr-2" onClick={() => setOpen(!open)}>
+      <button type="button" aria-label="Menu" aria-expanded={open} aria-controls={open ? "concept-menu" : undefined}
+        className="flex items-center justify-center w-11 h-11 -mr-2" onClick={event => {
+          event.currentTarget.focus();
+          setOpen(!open);
+        }}>
         <Icon name={open ? 'close' : 'menu'} className="w-7 h-7" />
       </button>
       {open && (
