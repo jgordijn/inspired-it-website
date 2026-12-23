@@ -7,6 +7,7 @@ tags:
   - AI
   - Workflow
   - Tools
+cover: /images/ai-wish-machine.png
 publish_status: draft
 ---
 
