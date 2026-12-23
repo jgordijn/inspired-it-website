@@ -14,7 +14,7 @@ In August I wrote [Level 7: The Team Captain](/blog/level-7-the-team-captain/). 
 
 ## I became an HR manager
 
-Ada, Athena, Merlin, Tyto and Iris were supposed to take work off my hands. At first it seemed like they were collaborating nicely and delivering features as a team. However, as time progressed I was busy keeping them in line. Ada started implementing the feature and I needed to correct it. Tyto did the review, but also started making small changes. I wanted a highly productive team to work on my product, but ended up running the HR department. The team captain is an HR manager.
+Ada, Athena, Merlin, Tyto and Iris were supposed to take work off my hands. At first it seemed like they were collaborating nicely and delivering features as a team. However, as time progressed I was busy keeping them in line. Ada (the coordinator) started implementing the feature and I needed to correct it. Tyto (the reviewer) did the review, but also started making small changes. I wanted a highly productive team to work on my product, but ended up running the HR department. The team captain is an HR manager.
 
 Another challenge was picking up several tasks at once. When I gave the team a second assignment while they were still working on the first, the two got mixed up.
 
