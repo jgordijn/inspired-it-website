@@ -1,7 +1,7 @@
 ---
 title: "Level 7: The Product Owner"
-description: "My team of AI agents turned me into an HR manager. So I'm overwriting Level 7: describe what you want, let the wish machine build it, and check the proof."
-date: "2026-12-23"
+description: "A team of AI agents made me an HR manager. So I'm redefining level 7. Feed the wish machine, and check the proof."
+date: "2026-12-24"
 author: "Jeroen Gordijn"
 tags:
   - AI
@@ -20,15 +20,15 @@ Another challenge was picking up several tasks at once. When I gave the team a s
 
 ## Describe what you want
 
-The new Level 7 is **The Product Owner**.
+The new level 7 is **The Product Owner**.
 
-At Level 6, The Architect, I was still close to the technology. Writing specs and designing the feature was a big part of the work. The models have improved so much that I no longer think that is necessary. As a product owner I describe what I want (either putting that in a ticket system, or directly in the prompt) and let the agent implement it. Small features are just a few sentences. This really feels like a "wish machine". When it is done, I'm presented with the result in the form of images or a video and I either accept, or give some instructions to steer it in another direction.
+At level 6, The Architect, I was still close to the technology. Writing specs and designing the feature was a big part of the work. The models have improved so much that I no longer think that is necessary. As a product owner I describe what I want (either putting that in a ticket system, or directly in the prompt) and let the agent implement it. Small features are just a few sentences. This really feels like a "wish machine". When it is done, I'm presented with the result in the form of images or a video and I either accept, or give some instructions to steer it in another direction.
 
 That last part is essential. Reading the code is a thing of the past. We need proof, so that I can really act as a product owner and steer the product, not the code. I wrote more about that in [2027: The Year Pull Requests Died](/blog/the-year-pull-requests-died/).
 
 ## One thread per feature
 
-With this new setup, it is a lot easier to work on multiple features at the same time. Each feature is a thread in [T3 Code](https://t3.codes). It's a lot easier to manage. When a thread is done, I look at the proof and if I'm happy with it, I let it merge to main. T3 Code helps me here, as it gives me a good overview of the threads that are running. When it is completed, I settle the thread and then it is out of my active view.
+With this new setup, it is a lot easier to work on multiple features at the same time. Each feature is a thread in [T3 Code](https://t3.codes) and has its own context. It gives me a better overview. When a thread is done, I look at the proof and if I'm happy with it, I let it merge to main. T3 Code helps me here, as it gives me a good overview of the threads that are running. When it is completed, I settle the thread and then it is out of my active view.
 
 ## Make ambitious wishes
 
@@ -50,5 +50,11 @@ Recently I started experimenting with building the backend with [Cloudflare Dura
 
 * **Control**: Full++. The agent has more control than in level 6. Less specification input, so more control for the agent.
 * **Context**: The project + the tools + the wish. Each feature has its own thread.
-* **The Good Part**: Product thinking. You take a step back compared to level 6. Features are all that matter. Technical details go even more to the background. Give more control to the agent. Exactly like product owners work with software developers.
+* **The Good Part**: Product thinking. You take a step back compared to level 6. Features are all that matter. Technical details move even further into the background. Give more control to the agent. Exactly like product owners work with software developers.
 * **The Bad Part**: No idea how it is implemented. As a proud software engineer you no longer deliver software. You deliver features. If the agent makes a bad design decision, you have no clue.
+
+## What's next
+
+The Product Owner feels better and more productive than the Team Captain. I get more done and have a lot of fun improving the products I'm working on. The biggest gain is to work on multiple features at the same time.
+
+Will there be a next level? Probably, and I will write about it when I find it.
