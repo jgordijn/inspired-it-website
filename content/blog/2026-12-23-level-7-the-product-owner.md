@@ -46,8 +46,6 @@ I do find that my background in IT still helps me make decisions on how to build
 
 Recently I started experimenting with building the backend with [Cloudflare Durable Objects](https://developers.cloudflare.com/durable-objects/). Without a technical background it would be difficult to understand what it is and use it to develop a system. I still don't know the finer details or exactly how to build on top of it, but that part is handled by the agent.
 
-These choices affect what your product can do, what it costs and how you run it. That makes them product decisions too.
-
 ## Level 7 on the ladder
 
 * **Control**: Full++. The agent has more control than in level 6. Less specification input, so more control for the agent.
