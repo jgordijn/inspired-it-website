@@ -1,4 +1,12 @@
 @import 'highlight.js/styles/atom-one-dark.css';
+@import '@fontsource-variable/dm-sans/wght.css';
+@import '@fontsource-variable/fraunces/wght.css';
+@import '@fontsource-variable/fraunces/wght-italic.css';
+@import '@fontsource-variable/newsreader/wght.css';
+@import '@fontsource-variable/newsreader/wght-italic.css';
+@import '@fontsource-variable/space-grotesk/wght.css';
+@import '@fontsource/anton/latin-400.css';
+@import '@fontsource/press-start-2p/latin-400.css';
 
 @tailwind base;
 @tailwind components;
@@ -468,4 +476,205 @@ lang-tabs > tab.active {
 
 .dark lang-tabs > tab.active {
   @apply border-blue-400 text-gray-400;
+}
+/* Preview typography and colours stay inside their respective designs. */
+@layer components {
+  .ada-ui,
+  [data-ada] {
+    font-family: 'DM Sans Variable', sans-serif;
+    color-scheme: light;
+  }
+
+  [data-ada] {
+    --display: 'DM Sans Variable', sans-serif;
+    --paper: #fff;
+    --ink: #10152a;
+    --muted: #50586c;
+    --accent: #4445dc;
+    --panel: #f3f5ff;
+    --rule: color-mix(in srgb, var(--ink) 18%, transparent);
+    background-color: var(--paper);
+    color: var(--ink);
+  }
+
+  [data-ada="polder"] {
+    --paper: #fffaee;
+    --ink: #143e35;
+    --muted: #50635a;
+    --accent: #b53811;
+    --panel: #f9edd4;
+    --display: 'Fraunces Variable', Georgia, serif;
+  }
+
+  [data-ada="signal"] {
+    --paper: #080c12;
+    --ink: #f2f7ff;
+    --muted: #a4b3c2;
+    --accent: #63f4da;
+    --panel: #111822;
+    --display: 'Space Grotesk Variable', sans-serif;
+    color-scheme: dark;
+  }
+
+  [data-ada="gazette"] {
+    --paper: #fcfaf4;
+    --ink: #201e1b;
+    --muted: #645e56;
+    --accent: #aa281d;
+    --panel: #f3eee1;
+    --display: 'Newsreader Variable', Georgia, serif;
+  }
+
+  [data-ada="poster"] {
+    --paper: #f5f2e9;
+    --ink: #181815;
+    --accent: #c4240f;
+    --muted: #58554e;
+    --panel: #e9e5db;
+    --display: 'Anton', Impact, sans-serif;
+    --red: #ff4d31;
+  }
+
+  [data-ada="arcade"] {
+    --paper: #11042b;
+    --ink: #fff1d9;
+    --muted: #c1afd9;
+    --accent: #ffaf80;
+    --panel: #22103e;
+    --display: 'Press Start 2P', monospace;
+    color-scheme: dark;
+  }
+
+  [data-ada="library"] {
+    --paper: #f8f6f1;
+    --ink: #26241f;
+    --muted: #65625c;
+    --accent: #8e3c18;
+    --panel: #edeae2;
+    --display: 'Newsreader Variable', Georgia, serif;
+  }
+
+  .ada-wrap {
+    @apply mx-auto w-[89%] max-w-[1240px];
+  }
+
+  .ada-heading {
+    font-family: var(--display);
+    @apply font-semibold leading-[1.06] tracking-[-0.033em];
+  }
+
+  [data-ada="poster"] .ada-heading {
+    @apply uppercase font-normal tracking-[-0.02em];
+  }
+
+  [data-ada="arcade"] .ada-heading {
+    @apply inline-block leading-[1.55] font-normal tracking-[-0.04em] align-middle;
+    font-size: 0.53em;
+  }
+
+  .ada-micro {
+    @apply text-[11px] font-bold uppercase tracking-[0.15em] leading-relaxed;
+  }
+
+  [data-ada="signal"] .ada-micro,
+  [data-ada="arcade"] .ada-micro {
+    @apply font-mono font-normal;
+  }
+
+  .ada-more {
+    @apply inline-flex items-center gap-2 text-sm font-semibold hover:underline underline-offset-4;
+  }
+
+  .ada-button {
+    @apply inline-flex items-center justify-center gap-3 px-6 py-3.5 text-sm font-bold transition-opacity hover:opacity-80;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 999px;
+  }
+
+  [data-ada="arcade"] .ada-button {
+    @apply rounded-none font-mono uppercase tracking-wider;
+    background: var(--accent);
+    box-shadow: inset 0 3px #ffd5a1, inset 0 -4px #d06859, 4px 4px #080219;
+  }
+
+  [data-ada="signal"] .ada-button,
+  [data-ada="prism"] .ada-button {
+    background-color: var(--accent);
+  }
+
+  [data-ada="signal"] .ada-button,
+  [data-ada="gazette"] .ada-button,
+  [data-ada="poster"] .ada-button {
+    @apply rounded-none;
+  }
+
+  [data-ada] :focus-visible,
+  .ada-ui :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+  }
+}
+@layer components {
+  .ada-prose {
+    @apply leading-[1.75] text-[17px] sm:text-[18px] [overflow-wrap:anywhere];
+  }
+
+  [data-ada="gazette"] .ada-prose,
+  [data-ada="library"] .ada-prose {
+    font-family: var(--display);
+    @apply text-[21px] leading-[1.65];
+  }
+
+  .ada-prose > * + * { @apply mt-5; }
+  .ada-prose :is(h1,h2,h3,h4,h5,h6) {
+    @apply relative mt-10 text-2xl font-bold leading-tight tracking-tight scroll-mt-5;
+  }
+  .ada-prose :is(h1,h2) { @apply text-[1.6em]; }
+  .ada-prose a { @apply text-[var(--accent)] underline underline-offset-4; }
+  .ada-prose :is(h1,h2,h3,h4,h5,h6):hover .heading-anchor { @apply opacity-100; }
+  .ada-prose :is(ul,ol) { @apply pl-7 list-outside; }
+  .ada-prose ul { @apply list-disc; }
+  .ada-prose ol { @apply list-decimal; }
+  .ada-prose li { @apply mb-1; }
+  .ada-prose blockquote,
+  .ada-prose disclaimer { @apply block pl-5 text-[var(--muted)] border-l-2 border-[var(--accent)] italic; }
+  .ada-prose table { @apply block overflow-x-auto; }
+  .ada-prose :is(td,th) { @apply p-2 text-left border border-[var(--rule)]; }
+  .ada-prose pre:not(.mermaid-diagram) { @apply p-5 bg-[#212635] text-[#eeeefa] text-[14px]; }
+  .ada-prose :not(pre) > code { @apply bg-[var(--panel)] text-[0.85em] p-1 rounded; }
+  .ada-prose hr { @apply border-[var(--rule)]; }
+  .ada-prose img { @apply h-auto; }
+  .ada-prose .mermaid-rendered { @apply bg-white; }
+  .ada-prose .admonition { @apply bg-[var(--panel)] text-[var(--ink)]; }
+  .ada-prose .admonition-title,
+  .ada-prose .lang-tabs-toggle button.active { @apply text-[var(--accent)]; }
+  .ada-prose .lang-tabs-toggle button,
+  .ada-prose lang-tabs > tab.active { @apply text-[var(--muted)]; }
+}
+@layer components {
+  [data-ada="gazette"] .ada-article > p:first-child::first-letter {
+    @apply float-left text-[var(--accent)] text-[4em] pt-3 pr-2 font-semibold leading-[0.7];
+  }
+
+  [data-ada="polder"] .ada-article :is(h2,h3),
+  [data-ada="signal"] .ada-article :is(h2,h3) {
+    font-family: var(--display);
+  }
+
+  [data-ada="signal"] .ada-article h2::before {
+    @apply text-[var(--accent)] mr-2;
+    content: '/';
+  }
+
+  [data-ada="poster"] .ada-article h2 {
+    font-family: var(--display);
+    @apply font-normal uppercase tracking-wide;
+  }
+
+  [data-ada="arcade"] .ada-article h2 {
+    @apply font-mono text-[var(--accent)] tracking-normal;
+  }
+
+  [data-ada="prism"] .ada-article h2 { @apply text-[var(--accent)]; }
 }
