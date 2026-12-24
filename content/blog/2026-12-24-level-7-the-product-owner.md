@@ -8,7 +8,6 @@ tags:
   - Workflow
   - Tools
 cover: /images/ai-wish-machine.png
-publish_status: draft
 ---
 
 In August I wrote [Level 7: The Team Captain](/blog/level-7-the-team-captain/). I had a team of AI agents with their own names, roles and memory. It was a fun experiment, but it was a pain to maintain and the further I got with it, the more apparent it became that this should not be the next step on [the ladder](/blog/the-ai-coding-ladder/).
