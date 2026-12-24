@@ -1,9 +1,9 @@
-I gave my AI agents names, roles and a memory. Four months later I was running their HR department.
+I was wrong last time I wrote about level 7 of the coding ladder.
 
-The coordinator started implementing features. The reviewer started making changes. And I was busy keeping them in line.
+In August I wrote about my experiment with an agentic team. I thought the next level could be the team captain. It made me an HR manager.
 
-So I'm redefining Level 7 of the AI Coding Ladder: from Team Captain to Product Owner. I describe what I want, the agent builds it and shows me the proof. I don't look at the code.
+Today I'm redefining level 7 to be the product owner. Product thinking, instead of team thinking.
 
-Would you dare to stop reading the code?
+I've been working like this for a few months now and it made me much more productive.
 
 Full post: https://inspired-it.nl/blog/level-7-the-product-owner/
