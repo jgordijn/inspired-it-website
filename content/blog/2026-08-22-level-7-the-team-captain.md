@@ -13,6 +13,9 @@ cover: /images/ai-coding-team.png
 
 # Level 7: The Team Captain
 
+> [!NOTE]
+> **Update December 2026**: I have redefined Level 7. The Team Captain turned me into an HR manager. Read the new [Level 7: The Product Owner](/blog/level-7-the-product-owner/).
+
 In my [AI Coding Ladder](/blog/the-ai-coding-ladder), Level 6 was **The Architect**. You stop writing the code and start designing what needs to be built. For a long time I didn't know what would come next, but recently I started designing a team, inspired by Steve Yegge's blogs [The Shape of Things to Come](https://yegge.ai/essays/the-shape-of-things-to-come/) and [Model Welfare](https://yegge.ai/essays/model-welfare/). I highly recommend reading those.
 
 ## Meet the Team
