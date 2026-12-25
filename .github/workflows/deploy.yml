@@ -14,7 +14,9 @@ on:
           - production
           - both
 
-# Builds run on every push for PR status checks
+# The test build runs on every push for PR status checks. The production build
+# is the same build with another URL and without drafts, so it runs only when it
+# is deployed: on main or by a manual trigger.
 # Deploys only run on main push or manual trigger
 
 jobs:
@@ -56,7 +58,7 @@ jobs:
   build-prod:
     name: Build for Production
     if: |
-      github.event_name == 'push' ||
+      github.event_name == 'push' && github.ref == 'refs/heads/main' ||
       github.event_name == 'workflow_dispatch' && (inputs.environment == 'production' || inputs.environment == 'both')
     runs-on: ubuntu-latest
     steps:
