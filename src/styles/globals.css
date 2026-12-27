@@ -686,3 +686,51 @@ lang-tabs > tab.active {
 
   [data-ada="prism"] .ada-article h2 { @apply text-[var(--accent)]; }
 }
+/* Editorial previews share a reading measure and a small set of colour roles. */
+@layer components {
+  [data-edition] {
+    --ink: #1d1c1a;
+    --paper: #fffefa;
+    --muted: #585854;
+    --panel: #f5f4ef;
+    --accent: #b23720;
+    --signature: #dc4020;
+  }
+
+  [data-edition="print"] {
+    --ink: #102f43;
+    --muted: #465e68;
+    --paper: #fffcf6;
+    --panel: #f5efe5;
+    --sun: #dd4b26;
+    --accent: #ac3716;
+  }
+
+  [data-edition="ink"] {
+    --ink: #222c26;
+    --muted: #585f56;
+    --paper: #fcfaf4;
+    --panel: #f1efe6;
+    --accent: #216147;
+    --signature: var(--accent);
+    --display: 'Newsreader Variable', Georgia, serif;
+  }
+
+  :where([data-edition]) .ada-wrap { @apply w-[88%] max-w-[1160px]; }
+  :where([data-ada="column"]) .ada-wrap { @apply max-w-[940px]; }
+  [data-edition] .ada-heading { @apply font-[580] tracking-[-0.047em] leading-[1.08]; }
+  [data-edition] .ada-micro { @apply text-sm font-medium tracking-normal normal-case; }
+  [data-edition] .ada-button { @apply rounded-md text-[15px] font-semibold px-5 py-3; }
+  [data-edition] .ada-more { @apply font-semibold text-[15px]; }
+  [data-edition] .ada-article { @apply max-w-[66ch] text-lg; }
+  [data-edition] .ada-article :is(h2,h3) { font-family: var(--display); }
+  [data-edition="ink"] .ada-heading,
+  [data-edition="ink"] .ada-article :is(h2,h3) { @apply font-[480] tracking-[-0.036em]; }
+  [data-edition="ink"] .ada-article { font-family: var(--display); @apply text-[21px] leading-[1.6]; }
+  [data-edition="ink"] .ada-article :is(h2,h3) { @apply font-semibold; }
+  [data-edition="ink"] .ada-button { @apply rounded-full; background: var(--accent); }
+  [data-edition] .ada-button:focus-visible { outline-color: var(--ink); }
+  [data-edition] .intro {
+    @apply leading-[1.5] text-[clamp(1.075rem,1.52vw,1.32rem)] tracking-[-0.017em] text-[var(--muted)] text-pretty;
+  }
+}

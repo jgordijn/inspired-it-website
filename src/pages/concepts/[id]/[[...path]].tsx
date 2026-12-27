@@ -1,16 +1,20 @@
 import React from 'react';
 import Head from 'next/head';
 import Arcade from '@/components/ada/Arcade';
+import { Profile } from '@/components/ada/Editorial';
 import Frame from '@/components/ada/Frame';
 import Gazette from '@/components/ada/Gazette';
+import { Column, Portrait } from '@/components/ada/InkHomes';
 import Library from '@/components/ada/Library';
 import Polder from '@/components/ada/Polder';
 import Poster from '@/components/ada/Poster';
+import { Ladder, Route } from '@/components/ada/PrintHomes';
 import Prism from '@/components/ada/Prism';
 import { Archive, Article } from '@/components/ada/Reading';
 import { About, Contact, Events, Moments } from '@/components/ada/Sections';
 import Signal from '@/components/ada/Signal';
-import { CONCEPTS, SECTIONS, link } from '@/components/ada/catalog';
+import { Practice, Statement } from '@/components/ada/TypeHomes';
+import { CONCEPTS, SECTIONS, isEdition, link, sectionLabel } from '@/components/ada/catalog';
 import { getBlogPosts, shouldShowDrafts } from '@/utils/blog';
 import { getEvents } from '@/utils/events';
 import { getMoments } from '@/utils/moments';
@@ -20,7 +24,10 @@ import type { FullStory, SearchStory } from '@/components/ada/Reading';
 import type { EventSummary, MomentSummary } from '@/components/ada/Sections';
 import type { BlogPost } from '@/utils/blog';
 
-const HOMES = { polder: Polder, signal: Signal, gazette: Gazette, poster: Poster, arcade: Arcade, library: Library, prism: Prism };
+const HOMES = {
+  polder: Polder, signal: Signal, gazette: Gazette, poster: Poster, arcade: Arcade, library: Library, prism: Prism,
+  signature: Statement, practice: Practice, ladder: Ladder, route: Route, portrait: Portrait, column: Column,
+};
 
 type Content =
   | { view: 'home'; posts: Story[] }
@@ -43,13 +50,13 @@ function PageContent({ id, content }: Pick<PreviewProps, 'id' | 'content'>) {
   return (
     <div className="ada-wrap max-w-[980px] pt-10 md:pt-16 pb-20">
       <h1 className="text-[clamp(2.9rem,6.4vw,5.6rem)] mb-8 leading-none">
-        <span className="ada-heading">{SECTIONS[content.view]}</span>
+        <span className="ada-heading">{sectionLabel(id, content.view)}</span>
       </h1>
       {content.view === 'blog' && <Archive id={id} posts={content.posts} />}
       {content.view === 'moments' && <Moments moments={content.moments} />}
-      {content.view === 'events' && <Events events={content.events} />}
-      {content.view === 'about' && <About id={id} />}
-      {content.view === 'contact' && <Contact />}
+      {content.view === 'events' && <Events id={id} events={content.events} />}
+      {content.view === 'about' && (isEdition(id) ? <Profile id={id} /> : <About id={id} />)}
+      {content.view === 'contact' && <Contact id={id} />}
     </div>
   );
 }
@@ -57,7 +64,7 @@ function PageContent({ id, content }: Pick<PreviewProps, 'id' | 'content'>) {
 export default function Preview({ id, content, latest }: PreviewProps) {
   const section = content.view === 'home' ? undefined : content.view === 'article' ? 'blog' : content.view;
   const post = content.view === 'article' ? content.post : undefined;
-  const title = post?.title || (section ? SECTIONS[section] : 'Jeroen Gordijn');
+  const title = post?.title || (section ? sectionLabel(id, section) : 'Jeroen Gordijn');
   const label = CONCEPTS.find(item => item.id === id)?.name;
   return (
     <>

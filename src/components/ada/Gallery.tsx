@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { LADDER_SLUG } from './catalog';
 import Icon from './Icon';
 import Viewport from './Viewport';
 
@@ -7,6 +8,7 @@ export interface Option {
   author: 'Ada' | 'Claude';
   name: string;
   href: string;
+  description?: string;
 }
 
 export interface GalleryProps {
@@ -15,17 +17,19 @@ export interface GalleryProps {
   article: string | null;
 }
 
-type Filter = 'all' | 'ada' | 'claude' | 'saved';
-type Page = 'home' | 'blog' | 'article';
+type Filter = 'all' | 'new' | 'ada' | 'claude' | 'saved';
+type Page = 'home' | 'blog' | 'article' | 'ladder';
 type Pair = [Option, Option];
 
 const SAVED_KEY = 'inspired-it:designs';
 
 export default function Gallery({ ada, claude, article }: GalleryProps) {
   const options = [...ada, ...claude];
+  const editions = ada.filter(option => option.code.startsWith('B'));
+  const cut = claude.find(option => option.name.toLowerCase() === 'cut');
   const rows = Array.from({ length: Math.max(ada.length, claude.length) }, (_, index) =>
     [ada[index], claude[index]].filter(Boolean)).flat();
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilter] = useState<Filter>('new');
   const [page, setPage] = useState<Page>('home');
   const [mobile, setMobile] = useState(false);
   const [pair, setPair] = useState<Pair | null>(null);
@@ -36,9 +40,10 @@ export default function Gallery({ ada, claude, article }: GalleryProps) {
     const params = new URLSearchParams(location.search);
     const group = params.get('set');
     const view = params.get('page');
-    if (group === 'ada' || group === 'claude' || group === 'saved') setFilter(group);
-    if (view === 'blog' || (view === 'article' && article)) setPage(view);
-    setMobile(params.get('size') === 'mobile');
+    if (group === 'all' || group === 'new' || group === 'ada' || group === 'claude' || group === 'saved') setFilter(group);
+    else if (/^#[AC]/.test(location.hash) || params.has('pair')) setFilter('all');
+    if (view === 'blog' || view === 'ladder' || (view === 'article' && article)) setPage(view);
+    setMobile(params.has('size') ? params.get('size') === 'mobile' : window.matchMedia('(max-width: 639px)').matches);
     const [left, right] = (params.get('pair') || '').split('.').map(code =>
       [...ada, ...claude].find(option => option.code === code));
     if (left && right && left !== right) setPair([left, right]);
@@ -53,9 +58,10 @@ export default function Gallery({ ada, claude, article }: GalleryProps) {
     if (!ready) return;
     const url = new URL(location.href);
     url.search = '';
-    if (filter !== 'all') url.searchParams.set('set', filter);
+    url.searchParams.set('set', filter);
     if (page !== 'home') url.searchParams.set('page', page);
     if (mobile) url.searchParams.set('size', 'mobile');
+    else if (window.matchMedia('(max-width: 639px)').matches) url.searchParams.set('size', 'desktop');
     if (pair) url.searchParams.set('pair', pair.map(o => o.code).join('.'));
     window.history.replaceState(window.history.state, '', url);
   }, [ready, filter, page, mobile, pair]);
@@ -67,13 +73,15 @@ export default function Gallery({ ada, claude, article }: GalleryProps) {
 
   const favorites = rows.filter(o => saved.includes(o.code));
   const groups = [
+    { key: 'new', label: 'Nieuw', items: editions },
     { key: 'all', label: 'Alle', items: rows },
     { key: 'ada', label: 'Ada', items: ada },
     { key: 'claude', label: 'Claude', items: claude },
     { key: 'saved', label: 'Favorieten', items: favorites },
   ] as const;
   const active = pair || groups.find(group => group.key === filter)!.items;
-  const suffix = page === 'home' ? '' : page === 'article' ? `blog/${article}/` : 'blog/';
+  const editionIndex = pair ? editions.indexOf(pair[0]) : -1;
+  const suffix = { home: '', article: `blog/${article}/`, ladder: `blog/${LADDER_SLUG}/`, blog: 'blog/' }[page];
 
   function save(code: string): void {
     const next = saved.includes(code) ? saved.filter(key => key !== code) : [...saved, code];
@@ -84,6 +92,8 @@ export default function Gallery({ ada, claude, article }: GalleryProps) {
   function compare(choice?: Option): void {
     if (pair) {
       setPair(null);
+    } else if (choice && editions.includes(choice) && cut) {
+      setPair([choice, cut]);
     } else if (choice) {
       const index = (choice.author === 'Ada' ? ada : claude).indexOf(choice);
       setPair([ada[index] || ada[0], claude[index] || claude[0]]);
@@ -118,9 +128,16 @@ export default function Gallery({ ada, claude, article }: GalleryProps) {
       <div className="sticky top-0 z-10 bg-[#f7f7f5]/95 backdrop-blur-md">
         <div className="mx-auto max-w-[1660px] px-[4%] py-4 sm:py-6 flex items-center justify-between gap-3 flex-wrap">
           {pair ? (
-            <button type="button" className="ada-more py-2" onClick={() => compare()}>
-              <Icon name="left" className="w-4 h-4" /> Terug naar overzicht
-            </button>
+            <div className="flex items-center gap-5">
+              <button type="button" className="ada-more py-2" onClick={() => compare()}>
+                <Icon name="left" className="w-4 h-4" /> Terug naar overzicht
+              </button>
+              {pair[1] === cut && editionIndex >= 0 && (
+                <button type="button" className="ada-more py-2" onClick={() => select(0, editions[(editionIndex + 1) % editions.length].code)}>
+                  Volgende <Icon name="arrow" className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           ) : (
             <div className="flex items-center gap-1 flex-wrap">
               {groups.map(({ key, label, items }) => (
@@ -128,16 +145,18 @@ export default function Gallery({ ada, claude, article }: GalleryProps) {
                   setFilter(key);
                   window.scrollTo({ top: 0, behavior: 'instant' });
                 }}
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 text-[13px] sm:text-sm font-semibold rounded-full text-[#575854] hover:bg-[#e6e6e3] aria-pressed:bg-[#222321] aria-pressed:text-white">
-                  {label}<span className="text-xs font-medium">{items.length}</span>
+                  className="inline-flex items-center gap-1.5 px-2 sm:px-4 py-2 text-[13px] sm:text-sm font-semibold rounded-full text-[#575854] hover:bg-[#e6e6e3] aria-pressed:bg-[#222321] aria-pressed:text-white">
+                  {key === 'saved' ? <><Icon name="heart" className="h-4 w-4 sm:hidden" /><span className="sr-only sm:not-sr-only">{label}</span></> : label}
+                  <span className={`text-xs font-medium ${key === 'saved' ? '' : 'max-sm:sr-only'}`}>{items.length}</span>
                 </button>
               ))}
             </div>
           )}
           <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-            <select aria-label="Pagina" className="bg-white h-10 pl-2 pr-1 sm:px-3 text-[13px] sm:text-sm font-medium border border-[#dedfdb] rounded-lg"
+            <select aria-label="Pagina" className="bg-white h-10 pl-2 pr-1 sm:px-3 text-[13px] sm:text-sm font-medium border border-[#dedfdb] rounded-lg max-sm:max-w-[36vw]"
               value={page} onChange={event => setPage(event.target.value as Page)}>
               <option value="home">Startpagina</option>
+              <option value="ladder">AI Coding Ladder</option>
               <option value="blog">Blog</option>
               {article && <option value="article">Artikel</option>}
             </select>
@@ -167,12 +186,13 @@ export default function Gallery({ ada, claude, article }: GalleryProps) {
         ) : (
           <div className="grid md:grid-cols-2 gap-6 lg:gap-8">
             {active.map((option, index) => {
-              const { code, name, author } = option;
+              const { code, name, author, description } = option;
+              const withCut = !pair && editions.includes(option) && cut;
               const url = option.href + suffix;
               const label = `${code} · ${name} (${author})`;
               const marked = saved.includes(code);
               return (
-                <section key={code} id={code} className="scroll-mt-40 min-w-0 overflow-hidden rounded-xl border border-[#dedfdb] bg-white shadow-[0_2px_4px_#24271806]">
+                <section key={code} id={code} className="scroll-mt-40 min-w-0 overflow-hidden rounded-xl border border-[#dedfdb] bg-white shadow-[0_2px_4px_#24271806] flex flex-col">
                   <div className="flex gap-2 justify-between items-center py-3 px-3 sm:px-4 border-b border-[#e5e5e1]">
                     {pair ? (
                       <select value={code} aria-label={index ? 'Rechter ontwerp' : 'Linker ontwerp'}
@@ -191,7 +211,7 @@ export default function Gallery({ ada, claude, article }: GalleryProps) {
                         aria-label={`Favoriet ${code}`} title={marked ? 'Uit favorieten halen' : 'Als favoriet opslaan'} aria-pressed={marked} onClick={() => save(code)}>
                         <Icon name="heart" className={`h-[18px] w-[18px] ${marked ? 'fill-current' : ''}`} />
                       </button>
-                      {!pair && <button type="button" aria-label={`Vergelijk ${code}`} title="Dit paar vergelijken" onClick={() => compare(option)}
+                      {!pair && !withCut && <button type="button" aria-label={`Vergelijk ${code}`} title="Dit paar vergelijken" onClick={() => compare(option)}
                         className="p-2 rounded-md hover:bg-[#efefec]"><Icon name="compare" className="h-[18px] w-[18px]" /></button>}
                       <a href={url} target="_blank" rel="noopener" title="Open in een nieuw tabblad" aria-label={`Open ${label}`}
                         className="p-2 rounded-md hover:bg-[#efefec]"><Icon name="diagonal" className="h-[18px] w-[18px]" /></a>
@@ -202,6 +222,13 @@ export default function Gallery({ ada, claude, article }: GalleryProps) {
                       : <div className="aspect-[3/2] bg-[#ebece9]" />}
                     {!pair && <a className="absolute inset-0" tabIndex={-1} aria-hidden="true" href={url} target="_blank" rel="noopener" />}
                   </div>
+                  {withCut && (
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5 border-t border-[#e5e5e1]">
+                      <p className="text-[13px] text-[#555850]">{description}</p>
+                      <button type="button" aria-label={`Naast Cut · ${code}`} onClick={() => compare(option)}
+                        className="ada-more py-2 whitespace-nowrap"><Icon name="compare" className="w-4 h-4" /> Naast Cut</button>
+                    </div>
+                  )}
                 </section>
               );
             })}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { dateLabel, link, numberLabel, SECTIONS } from './catalog';
+import { dateLabel, isEdition, link, numberLabel, sectionLabel, SECTIONS } from './catalog';
 import Icon from './Icon';
 import Identity from './Identity';
 import type { Concept, Section } from './catalog';
@@ -35,6 +35,18 @@ const SECTION_ICONS = {
 } as const;
 
 function NavLinks({ id, current }: Pick<NavigationProps, 'id' | 'current'>) {
+  if (isEdition(id)) {
+    return (
+      <>
+        {(['blog', 'events', 'moments', 'about'] as const).map(key => (
+          <a key={key} href={link(id, key)} aria-current={current === key ? 'page' : undefined}
+            className="py-2 hover:text-[var(--accent)] aria-[current]:underline underline-offset-[6px]">
+            {key === 'about' ? 'About' : sectionLabel(id, key)}
+          </a>
+        ))}
+      </>
+    );
+  }
   const sections = Object.entries(SECTIONS);
   if (id === 'library' || id === 'gazette') sections.unshift(['', 'Home']);
   return (
@@ -74,7 +86,7 @@ function Menu({ id, current }: Pick<NavigationProps, 'id' | 'current'>) {
         <Icon name={open ? 'close' : 'menu'} className="w-7 h-7" />
       </button>
       {open && (
-        <nav id="concept-menu" aria-label="Main" className={`absolute inset-x-0 top-full flex flex-col items-start gap-5 border-y border-[var(--rule)] bg-[var(--paper)] px-[5.5%] py-6 shadow-xl ${NAV_STYLE[id]}`}>
+        <nav id="concept-menu" aria-label="Main" className={`absolute inset-x-0 top-full flex flex-col items-start border-y border-[var(--rule)] bg-[var(--paper)] px-[5.5%] py-6 shadow-xl ${isEdition(id) ? 'gap-2 text-lg font-medium' : 'gap-5 ' + NAV_STYLE[id]}`}>
           <NavLinks id={id} current={current} />
         </nav>
       )}
@@ -112,6 +124,25 @@ function Masthead({ current, latest }: Omit<NavigationProps, 'id'>) {
 }
 
 export default function Navigation({ id, current, latest }: NavigationProps) {
+  if (isEdition(id)) {
+    return (
+      <header className="relative z-10">
+        <div className={`ada-wrap flex items-center justify-between gap-4 py-4 md:py-7 text-[15px] font-medium ${id === 'column' || id === 'practice' ? 'border-b border-[var(--rule)]' : ''}`}>
+          <Identity id={id} />
+          <nav aria-label="Main" className={`hidden md:flex gap-7 lg:gap-10 ${id === 'signature' || id === 'portrait' || id === 'route' ? 'ml-auto mr-6' : ''}`}>
+            <NavLinks id={id} current={current} />
+          </nav>
+          <div className="flex items-center gap-1 min-[360px]:gap-3">
+            <a href={link(id, 'contact')} aria-current={current === 'contact' ? 'page' : undefined}
+              className="inline-flex items-center gap-1.5 py-2 font-semibold text-[var(--accent)] hover:underline underline-offset-4">
+              Contact <Icon name="diagonal" className="w-[17px] h-[17px]" />
+            </a>
+            <Menu id={id} current={current} />
+          </div>
+        </div>
+      </header>
+    );
+  }
   if (id === 'gazette') return <Masthead current={current} latest={latest} />;
   if (id === 'library') {
     return (

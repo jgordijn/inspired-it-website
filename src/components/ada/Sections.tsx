@@ -1,5 +1,5 @@
 import React from 'react';
-import { dateLabel, GITHUB, LINKEDIN, PROFILE, link } from './catalog';
+import { dateLabel, GITHUB, LINKEDIN, PROFILE, isEdition, link } from './catalog';
 import Icon from './Icon';
 import { Projects } from './Poster';
 import type { Concept } from './catalog';
@@ -30,9 +30,15 @@ export function Moments({ moments }: { moments: MomentSummary[] }) {
   );
 }
 
-export function Events({ events }: { events: EventSummary[] }) {
+export function Events({ id, events }: { id: Concept; events: EventSummary[] }) {
   return (
     <>
+      {isEdition(id) && (
+        <div className="mb-12">
+          <p className="intro max-w-[53ch]">What happens when AI writes the code? In my talks and workshops, developers learn to describe the feature they want, give an agent the work and check the result.</p>
+          <a className="ada-button mt-6" href={link(id, 'contact')}>Invite me to your team <Icon name="arrow" /></a>
+        </div>
+      )}
       {events.map(event => (
         <article className="border-t border-[var(--rule)] py-9 grid sm:grid-cols-[1fr_2fr] gap-7 scroll-mt-4" key={event.slug} id={event.slug}>
           <figure>
@@ -74,10 +80,14 @@ export function About({ id }: { id: Concept }) {
   );
 }
 
-export function Contact() {
+export function Contact({ id }: { id: Concept }) {
   return (
     <section className="max-w-[640px] pb-10">
-      <p className="text-xl md:text-2xl leading-relaxed">Need a software architect, a workshop for your team or a speaker for an event? Send me a message on LinkedIn.</p>
+      <p className="text-xl md:text-2xl leading-relaxed">
+        {isEdition(id)
+          ? 'Want to put AI to work on your next software project? Tell me what your team is building. We can discuss a workshop, a talk or working together on your code.'
+          : 'Need a software architect, a workshop for your team or a speaker for an event? Send me a message on LinkedIn.'}
+      </p>
       <a className="ada-button mt-8 mb-12" href={LINKEDIN}>Connect on LinkedIn <Icon name="diagonal" /></a>
       <div className="border-t border-[var(--rule)] pt-7 space-y-4">
         <a className="flex items-center gap-4 hover:underline" href="mailto:jeroen@inspired-it.nl"><Icon name="envelope" />jeroen@inspired-it.nl</a>

@@ -16,8 +16,35 @@ function pageData(file) {
   return JSON.parse(data[1]).props.pageProps;
 }
 
+function checkEditions(ada, claude) {
+  const editions = ada.filter(option => option.code.startsWith('B'));
+  assert(editions.length >= 6, 'The editorial series needs at least six designs');
+  assert(claude.some(option => option.name.toLowerCase() === 'cut'), 'Missing reference for the comparison');
+  for (const { href, code, description } of editions) {
+    assert(description, code + ' is missing its caption');
+    const home = fs.readFileSync(path.join(output, href, 'index.html'), 'utf8').split('</main>')[0];
+    assert.match(home, /Jeroen Gordijn/);
+    assert.match(home, /\bAI\b/);
+    assert.match(home, /Writing code is no longer your job/);
+    assert(home.includes(href + 'blog/the-ai-coding-ladder/'), code + ' needs a link to the original article');
+    const article = fs.readFileSync(path.join(output, href, 'blog/the-ai-coding-ladder/index.html'), 'utf8');
+    assert(article.includes(href + 'blog/level-7-the-product-owner/'), code + ' needs the updated article');
+    const anchors = [...article.matchAll(/href="#(level-\d-[^"]+)"/g)].map(match => match[1]);
+    assert.equal(new Set(anchors).size, 7, code + ' needs links to all seven original levels');
+    for (const anchor of anchors) assert(article.includes('id="' + anchor + '"'), 'Missing level ' + anchor);
+    for (const [, url] of home.matchAll(/(?:href|src)="(\/[^"]+)"/g)) {
+      if (!url.startsWith(href) && !url.startsWith('/images/ada/')) continue;
+      const [route, anchor] = url.split('#');
+      const file = path.join(output, route, route.endsWith('/') ? 'index.html' : '');
+      assert(fs.existsSync(file), 'Missing ' + url);
+      if (anchor) assert(fs.readFileSync(file, 'utf8').includes('id="' + anchor + '"'), 'Missing session ' + url);
+    }
+  }
+}
+
 function checkPreview() {
   const { ada, claude, article } = pageData(gallery);
+  checkEditions(ada, claude);
   assert(ada.length >= 6 && claude.length > 0, 'Both design series must be available');
   const options = [...ada, ...claude];
   assert.equal(new Set(options.map(option => option.code)).size, options.length);
@@ -25,7 +52,7 @@ function checkPreview() {
   assert(article, 'The series need a common article');
 
   for (const { href, code } of options) {
-    for (const page of ['', 'blog/', `blog/${article}/`]) {
+    for (const page of ['', 'blog/', `blog/${article}/`, 'blog/the-ai-coding-ladder/']) {
       assert(fs.existsSync(path.join(output, href, page, 'index.html')), `Missing ${code} ${page}`);
     }
   }
@@ -45,7 +72,7 @@ function checkPreview() {
       assert(fs.existsSync(path.join(output, href, section, 'index.html')), `Missing ${section}`);
     }
   }
-  console.log(`Verified ${ada.length} Ada and ${claude.length} Claude entries, three shared views and ${published.length} published articles per Ada design.`);
+  console.log(`Verified ${ada.length} Ada and ${claude.length} Claude entries, four shared views and ${published.length} published articles per Ada design.`);
 }
 
 assert(fs.existsSync(path.join(output, 'index.html')), 'Run npm run build first');

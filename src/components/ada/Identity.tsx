@@ -1,8 +1,8 @@
 import React from 'react';
-import { link } from './catalog';
-import type { Concept } from './catalog';
+import { isEdition, link } from './catalog';
+import type { Concept, Original } from './catalog';
 
-export function Mark({ id }: { id: Concept }) {
+export function Mark({ id }: { id: Original }) {
   const stroke = { stroke: 'currentColor', strokeWidth: 3, fill: 'none' };
   const art = {
     polder: (
@@ -35,6 +35,20 @@ export function Mark({ id }: { id: Concept }) {
   return <svg className="h-[1.4em] w-[1.4em] shrink-0" fill="currentColor" aria-hidden="true" viewBox="0 0 48 48">{art[id]}</svg>;
 }
 
+// The same two pen strokes sign the wordmark and the headline.
+export function Signature() {
+  return (
+    <span className="relative inline-block w-[0.86em] leading-none align-baseline">
+      <span className="sr-only">it</span>
+      <svg aria-hidden="true" viewBox="0 0 100 104" className="absolute bottom-[-0.09em] left-0 w-full overflow-visible fill-current">
+        <path d="M25 25c-6-4 3-17 10-17s5 10 0 15q-6 6-10 2ZM20 36c5-3 13-1 11 4C24 56 8 88 16 88c7 0 26-21 36-39l5 4c-9 16-31 45-46 45C-6 98 0 77 7 61c4-10 9-21 13-25Z" />
+        <path d="M72 2c5-4 14-1 11 5C70 32 40 95 56 91c9-2 23-19 31-31q3-4 5 0c-6 16-24 40-40 41C17 103 58 22 72 2Z" />
+        <path d="M40 31q2-4 8-4c17-1 40-4 51-3q5 1 1 4c-20 1-41 8-58 9q-8 0-2-6Z" />
+      </svg>
+    </span>
+  );
+}
+
 const TYPE = {
   polder: 'ada-heading text-[27px] md:text-[31px]',
   signal: 'ada-heading text-[24px] md:text-[27px]',
@@ -46,6 +60,22 @@ const TYPE = {
 };
 
 export default function Identity({ id }: { id: Concept }) {
+  if (isEdition(id)) {
+    const print = id === 'ladder' || id === 'route';
+    const ink = id === 'portrait' || id === 'column';
+    return (
+      <a aria-label="Inspired IT" href={link(id)}
+        className={`inline-flex items-baseline shrink-0 text-[22px] min-[360px]:text-[26px] sm:text-[30px] leading-none tracking-[-0.064em] ${ink ? '[font-family:var(--display)] font-semibold pt-1' : 'font-[730]'}`}>
+        {print && (
+          <svg aria-hidden="true" viewBox="0 0 36 34" className="fill-current mr-[0.3em] self-center w-[1.13em]">
+            <circle cx="6" cy="6" r="5.6" fill="var(--sun)" />
+            <path d="M1 14h10v19H1zM14 1h22l-5 9h-5v23l-9-5V10h-3z" />
+          </svg>
+        )}
+        Inspired{print ? ' IT' : <span className="ml-[0.18em] text-[var(--signature)]"><Signature /></span>}
+      </a>
+    );
+  }
   return (
     <a className={`inline-flex shrink-0 items-center gap-2.5 ${TYPE[id]}`} href={link(id)}>
       {id === 'arcade' ? <span className="text-[23px]"><Mark id={id} /></span> : <Mark id={id} />}

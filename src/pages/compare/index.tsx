@@ -1,6 +1,6 @@
 import React from 'react';
 import Head from 'next/head';
-import { CONCEPTS, link } from '@/components/ada/catalog';
+import { CONCEPTS, conceptCode, isEdition, link } from '@/components/ada/catalog';
 import Gallery from '@/components/ada/Gallery';
 import { getBlogPosts, shouldShowDrafts } from '@/utils/blog';
 import type { GetStaticProps } from 'next';
@@ -22,8 +22,9 @@ export const getStaticProps: GetStaticProps<GalleryProps> = async () => {
     name: slug.replace(/[-_]/g, ' ').replace(/^./, c => c.toUpperCase()),
     href: `/design/${encodeURIComponent(slug)}/`,
   }));
-  const ada: Option[] = CONCEPTS.map(({ id, name }, index) => ({
-    code: `A${index + 1}`, author: 'Ada', name, href: link(id),
+  const ada: Option[] = CONCEPTS.map(({ id, name, description }) => ({
+    code: conceptCode(id), author: 'Ada', name, href: link(id),
+    ...(isEdition(id) ? { description } : {}),
   }));
   const commonPost = getBlogPosts().find(post => post.publish_status !== 'draft' &&
     claude.every(option => routes.some(([id, section, slug]) =>
