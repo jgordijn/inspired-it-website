@@ -8,6 +8,6 @@ SHOW_DRAFTS=true \
 npm run build
 
 echo "Deploying to SoftwaremaniacWebsite..."
-rclone sync out SoftwaremaniacWebsite: --progress --checksum
+rclone sync out SoftwaremaniacWebsite: --progress --checksum --transfers=12 --checkers=16
 
 echo "Done! Test site deployed to https://www.softwaremaniac.nl"

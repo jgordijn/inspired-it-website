@@ -14,30 +14,42 @@ on:
           - production
           - both
 
-# The test build runs on every push for PR status checks. The production build
-# is the same build with another URL and without drafts, so it runs only when it
-# is deployed: on main or by a manual trigger.
-# Deploys only run on main push or manual trigger
+# Non-main pushes only run the test build as a PR status check.
+# Pushes to main and manual triggers build and deploy on the same runner
+# to avoid artifact upload/download and second-runner scheduling overhead.
 
 jobs:
   build-test:
     name: Build for Test
-    if: |
-      github.event_name == 'push' ||
-      github.event_name == 'workflow_dispatch' && (inputs.environment == 'test' || inputs.environment == 'both')
+    if: github.event_name == 'push' && github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version: '22'
+
+      - name: Cache dependencies
+        id: cache-deps
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('package-lock.json') }}
 
       - name: Install dependencies
-        run: npm ci
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
+
+      - name: Cache Next.js build
+        uses: actions/cache@v5
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-test-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'next.config.js', 'tailwind.config.ts', 'tsconfig.json') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-test-${{ hashFiles('package-lock.json') }}-
 
       - name: Build for test environment
         run: |
@@ -46,86 +58,75 @@ jobs:
         env:
           BASE_URL: https://www.softwaremaniac.nl
           NEXT_PUBLIC_GOATCOUNTER_URL: https://softwaremaniac.goatcounter.com/count
+          NEXT_TELEMETRY_DISABLED: '1'
           SHOW_DRAFTS: 'true'
 
-      - name: Upload test build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-test
-          path: out/
-          retention-days: 1
-
-  build-prod:
-    name: Build for Production
-    if: |
-      github.event_name == 'push' && github.ref == 'refs/heads/main' ||
-      github.event_name == 'workflow_dispatch' && (inputs.environment == 'production' || inputs.environment == 'both')
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build for production environment
-        run: |
-          echo "NEXT_PUBLIC_GA_ID=${{ secrets.NEXT_PUBLIC_GA_ID_PROD }}" > .env.production.local
-          npm run build
-        env:
-          BASE_URL: https://inspired-it.nl
-          NEXT_PUBLIC_GA_ID_PROD: ${{ secrets.NEXT_PUBLIC_GA_ID_PROD }}
-          NEXT_PUBLIC_GOATCOUNTER_URL: https://inspiredit.goatcounter.com/count
-
-      - name: Upload production build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-prod
-          path: out/
-          retention-days: 1
-
   deploy-test:
-    name: Deploy to Test
-    needs: build-test
+    name: Build & Deploy to Test
     if: |
-      github.ref == 'refs/heads/main' && github.event_name == 'push' ||
-      github.event_name == 'workflow_dispatch' && (inputs.environment == 'test' || inputs.environment == 'both')
+      (github.ref == 'refs/heads/main' && github.event_name == 'push') ||
+      (github.event_name == 'workflow_dispatch' && (inputs.environment == 'test' || inputs.environment == 'both'))
     runs-on: ubuntu-latest
     environment: test
     concurrency:
       group: deploy-test-site
       cancel-in-progress: false
     steps:
-      - name: Download test build
-        uses: actions/download-artifact@v4
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
         with:
-          name: build-test
-          path: out/
+          node-version: '22'
+
+      - name: Cache dependencies
+        id: cache-deps
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('package-lock.json') }}
+
+      - name: Install dependencies
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
+
+      - name: Cache Next.js build
+        uses: actions/cache@v5
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-test-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'next.config.js', 'tailwind.config.ts', 'tsconfig.json') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-test-${{ hashFiles('package-lock.json') }}-
+
+      - name: Build for test environment
+        run: |
+          echo "NEXT_PUBLIC_GA_ID=${{ secrets.NEXT_PUBLIC_GA_ID_TEST }}" > .env.production.local
+          npm run build
+        env:
+          BASE_URL: https://www.softwaremaniac.nl
+          NEXT_PUBLIC_GOATCOUNTER_URL: https://softwaremaniac.goatcounter.com/count
+          NEXT_TELEMETRY_DISABLED: '1'
+          SHOW_DRAFTS: 'true'
 
       - name: Cache rclone
         id: cache-rclone
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
-          path: /usr/bin/rclone
-          key: rclone-1.73.0-linux-amd64
+          path: ~/.local/bin/rclone
+          key: rclone-v1.73.0-linux-amd64-localbin
 
       - name: Install rclone
         if: steps.cache-rclone.outputs.cache-hit != 'true'
         run: |
-          curl -O https://downloads.rclone.org/v1.73.0/rclone-v1.73.0-linux-amd64.deb
-          sudo dpkg -i rclone-v1.73.0-linux-amd64.deb
-
-      - name: Verify rclone
-        run: rclone version
+          mkdir -p ~/.local/bin
+          curl -fsSL https://downloads.rclone.org/v1.73.0/rclone-v1.73.0-linux-amd64.zip -o /tmp/rclone.zip
+          unzip -jq /tmp/rclone.zip 'rclone-v1.73.0-linux-amd64/rclone' -d ~/.local/bin
+          chmod +x ~/.local/bin/rclone
+          rm -f /tmp/rclone.zip
 
       - name: Deploy to test
-        run: "rclone sync out/ testsite: --checksum --verbose"
+        run: "~/.local/bin/rclone sync out/ testsite: --checksum --transfers=12 --checkers=16 --verbose"
         env:
           RCLONE_CONFIG_TESTSITE_TYPE: webdav
           RCLONE_CONFIG_TESTSITE_URL: ${{ secrets.RCLONE_TEST_URL }}
@@ -137,41 +138,70 @@ jobs:
         run: echo "✅ Deployed to https://www.softwaremaniac.nl"
 
   deploy-prod:
-    name: Deploy to Production
-    needs: build-prod
+    name: Build & Deploy to Production
     if: |
-      github.ref == 'refs/heads/main' && github.event_name == 'push' ||
-      github.event_name == 'workflow_dispatch' && (inputs.environment == 'production' || inputs.environment == 'both')
+      (github.ref == 'refs/heads/main' && github.event_name == 'push') ||
+      (github.event_name == 'workflow_dispatch' && (inputs.environment == 'production' || inputs.environment == 'both'))
     runs-on: ubuntu-latest
     environment: production
     concurrency:
       group: deploy-prod-site
       cancel-in-progress: false
     steps:
-      - name: Download production build
-        uses: actions/download-artifact@v4
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
         with:
-          name: build-prod
-          path: out/
+          node-version: '22'
+
+      - name: Cache dependencies
+        id: cache-deps
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('package-lock.json') }}
+
+      - name: Install dependencies
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
+
+      - name: Cache Next.js build
+        uses: actions/cache@v5
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-prod-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'next.config.js', 'tailwind.config.ts', 'tsconfig.json') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-prod-${{ hashFiles('package-lock.json') }}-
+
+      - name: Build for production environment
+        run: |
+          echo "NEXT_PUBLIC_GA_ID=${{ secrets.NEXT_PUBLIC_GA_ID_PROD }}" > .env.production.local
+          npm run build
+        env:
+          BASE_URL: https://inspired-it.nl
+          NEXT_PUBLIC_GOATCOUNTER_URL: https://inspiredit.goatcounter.com/count
+          NEXT_TELEMETRY_DISABLED: '1'
 
       - name: Cache rclone
         id: cache-rclone
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
-          path: /usr/bin/rclone
-          key: rclone-1.73.0-linux-amd64
+          path: ~/.local/bin/rclone
+          key: rclone-v1.73.0-linux-amd64-localbin
 
       - name: Install rclone
         if: steps.cache-rclone.outputs.cache-hit != 'true'
         run: |
-          curl -O https://downloads.rclone.org/v1.73.0/rclone-v1.73.0-linux-amd64.deb
-          sudo dpkg -i rclone-v1.73.0-linux-amd64.deb
-
-      - name: Verify rclone
-        run: rclone version
+          mkdir -p ~/.local/bin
+          curl -fsSL https://downloads.rclone.org/v1.73.0/rclone-v1.73.0-linux-amd64.zip -o /tmp/rclone.zip
+          unzip -jq /tmp/rclone.zip 'rclone-v1.73.0-linux-amd64/rclone' -d ~/.local/bin
+          chmod +x ~/.local/bin/rclone
+          rm -f /tmp/rclone.zip
 
       - name: Deploy to production
-        run: "rclone sync out/ prodsite: --checksum --verbose"
+        run: "~/.local/bin/rclone sync out/ prodsite: --checksum --transfers=12 --checkers=16 --verbose"
         env:
           RCLONE_CONFIG_PRODSITE_TYPE: webdav
           RCLONE_CONFIG_PRODSITE_URL: ${{ secrets.RCLONE_PROD_URL }}

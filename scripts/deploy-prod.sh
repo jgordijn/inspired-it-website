@@ -7,6 +7,6 @@ NEXT_PUBLIC_GOATCOUNTER_URL=https://inspiredit.goatcounter.com/count \
 npm run build
 
 echo "Deploying to InspiredITWebsite..."
-rclone sync out InspiredITWebsite: --progress --checksum
+rclone sync out InspiredITWebsite: --progress --checksum --transfers=12 --checkers=16
 
 echo "Done! Production site deployed to https://inspired-it.nl"

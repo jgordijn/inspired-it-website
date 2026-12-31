@@ -3,11 +3,15 @@ import Link from 'next/link';
 import Layout from '@/components/Layout';
 import MermaidDiagram from '@/components/MermaidDiagram';
 import LanguageTabs from '@/components/LanguageTabs';
-import { getBlogPost, getAllBlogSlugs, getRelatedPosts, hasMermaidDiagrams, hasLanguageTabs } from '@/utils/blog';
-
-interface BlogPostPageProps {
-  slug: string;
-}
+import {
+  getBlogPost,
+  getAllBlogSlugs,
+  getRelatedPosts,
+  hasMermaidDiagrams,
+  hasLanguageTabs,
+  BlogPostPageData,
+  BlogPostSummary,
+} from '@/utils/blog';
 
 export async function getStaticPaths() {
   const slugs = getAllBlogSlugs();
@@ -20,15 +24,16 @@ export async function getStaticPaths() {
 }
 
 export async function getStaticProps({ params }: { params: { slug: string } }) {
-  const post = getBlogPost(params.slug);
+  const fullPost = getBlogPost(params.slug);
   const relatedPosts = getRelatedPosts(params.slug);
 
-  if (!post) {
+  if (!fullPost) {
     return {
       notFound: true,
     };
   }
 
+  const { content: _content, ...post } = fullPost;
   const hasMermaid = hasMermaidDiagrams(post.html);
   const hasLangTabs = hasLanguageTabs(post.html);
 
@@ -48,8 +53,8 @@ export default function BlogPost({
   hasMermaid,
   hasLangTabs,
 }: {
-  post: any;
-  relatedPosts: any[];
+  post: BlogPostPageData;
+  relatedPosts: BlogPostSummary[];
   hasMermaid: boolean;
   hasLangTabs: boolean;
 }) {

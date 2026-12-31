@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import Layout from '@/components/Layout';
-import { getBlogPosts, BlogPost } from '@/utils/blog';
+import { getBlogIndexPosts, BlogIndexPost } from '@/utils/blog';
 
 interface BlogIndexProps {
-  allPosts: BlogPost[];
+  allPosts: BlogIndexPost[];
   allTags: string[];
 }
 
@@ -156,7 +156,7 @@ export default function BlogIndex({ allPosts = [], allTags = [] }: BlogIndexProp
 }
 
 export async function getStaticProps() {
-  const allPosts = getBlogPosts();
+  const allPosts = getBlogIndexPosts();
   const allTags = Array.from(
     new Set(allPosts.flatMap((post) => post.tags))
   ).sort();

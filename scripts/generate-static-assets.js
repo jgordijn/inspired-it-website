@@ -77,18 +77,28 @@ function ensurePublicDir() {
   }
 }
 
-function generateSitemap(posts) {
+function generateSitemap(posts, moments) {
   const staticRoutes = ['', '/blog', '/moments', '/about', '/contact'];
-  const today = new Date().toISOString().split('T')[0];
+  const latestPostDate = posts[0]?.date;
+  const latestMomentDate = moments[0]?.date;
+  const latestDate =
+    [latestPostDate, latestMomentDate].filter(Boolean).sort().pop() ||
+    new Date().toISOString().split('T')[0];
 
   const urls = [
     ...staticRoutes.map((route) => {
       const loc = route ? `${BASE_URL}${route}` : BASE_URL;
       const priority = route === '' ? '1.0' : '0.8';
+      const lastmod =
+        route === '/blog'
+          ? latestPostDate || latestDate
+          : route === '/moments'
+            ? latestMomentDate || latestDate
+            : latestDate;
       return `
   <url>
     <loc>${loc}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${lastmod}</lastmod>
     <priority>${priority}</priority>
   </url>`;
     }),
@@ -236,6 +246,10 @@ ${enclosure}
     })
     .join('\n');
 
+  const lastBuildDate = posts[0]
+    ? new Date(posts[0].date).toUTCString()
+    : new Date().toUTCString();
+
   return `<?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
   <channel>
@@ -243,7 +257,7 @@ ${enclosure}
     <link>${BASE_URL}</link>
     <description>AI Development Advocate insights, architecture patterns, and technical expertise from Jeroen Gordijn</description>
     <language>en-us</language>
-    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+    <lastBuildDate>${lastBuildDate}</lastBuildDate>
     <atom:link href="${BASE_URL}/rss.xml" rel="self" type="application/rss+xml" />
 ${items}
   </channel>
@@ -282,6 +296,10 @@ function generateMomentsRss(moments) {
     })
     .join('\n');
 
+  const lastBuildDate = moments[0]
+    ? new Date(moments[0].date).toUTCString()
+    : new Date().toUTCString();
+
   return `<?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
@@ -289,7 +307,7 @@ function generateMomentsRss(moments) {
     <link>${BASE_URL}/moments</link>
     <description>Quick thoughts, observations, and links from Jeroen Gordijn</description>
     <language>en-us</language>
-    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+    <lastBuildDate>${lastBuildDate}</lastBuildDate>
     <atom:link href="${BASE_URL}/moments-rss.xml" rel="self" type="application/rss+xml" />
 ${items}
   </channel>
@@ -302,7 +320,7 @@ function main() {
   const posts = getBlogPosts();
   const moments = getMoments();
 
-  const sitemap = generateSitemap(posts);
+  const sitemap = generateSitemap(posts, moments);
   fs.writeFileSync(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemap.trim());
 
   const rss = generateRss(posts);

@@ -1,10 +1,10 @@
 import React from 'react';
 import Link from 'next/link';
 import Layout from '@/components/Layout';
-import { getBlogPosts, BlogPost } from '@/utils/blog';
+import { getBlogPostSummaries, BlogPostSummary } from '@/utils/blog';
 
 interface HomeProps {
-  posts: BlogPost[];
+  posts: BlogPostSummary[];
 }
 
 export default function Home({ posts = [] }: HomeProps) {
@@ -142,7 +142,7 @@ export default function Home({ posts = [] }: HomeProps) {
 }
 
 export async function getStaticProps() {
-  const allPosts = getBlogPosts();
+  const allPosts = getBlogPostSummaries();
   const posts = allPosts.slice(0, 3);
 
   return {

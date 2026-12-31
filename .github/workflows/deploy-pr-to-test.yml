@@ -25,7 +25,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: React to comment
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             await github.rest.reactions.createForIssueComment({
@@ -37,7 +37,7 @@ jobs:
 
       - name: Get PR branch
         id: pr
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             const pr = await github.rest.pulls.get({
@@ -49,18 +49,33 @@ jobs:
             core.setOutput('sha', pr.data.head.sha);
 
       - name: Checkout PR branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: ${{ steps.pr.outputs.ref }}
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version: '22'
+
+      - name: Cache dependencies
+        id: cache-deps
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('package-lock.json') }}
 
       - name: Install dependencies
-        run: npm ci
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
+
+      - name: Cache Next.js build
+        uses: actions/cache@v5
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-test-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'next.config.js', 'tailwind.config.ts', 'tsconfig.json') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-test-${{ hashFiles('package-lock.json') }}-
 
       - name: Build for test environment
         run: |
@@ -69,26 +84,27 @@ jobs:
         env:
           BASE_URL: https://www.softwaremaniac.nl
           NEXT_PUBLIC_GOATCOUNTER_URL: https://softwaremaniac.goatcounter.com/count
+          NEXT_TELEMETRY_DISABLED: '1'
           SHOW_DRAFTS: 'true'
 
       - name: Cache rclone
         id: cache-rclone
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
-          path: /usr/bin/rclone
-          key: rclone-1.73.0-linux-amd64
+          path: ~/.local/bin/rclone
+          key: rclone-v1.73.0-linux-amd64-localbin
 
       - name: Install rclone
         if: steps.cache-rclone.outputs.cache-hit != 'true'
         run: |
-          curl -O https://downloads.rclone.org/v1.73.0/rclone-v1.73.0-linux-amd64.deb
-          sudo dpkg -i rclone-v1.73.0-linux-amd64.deb
-
-      - name: Verify rclone
-        run: rclone version
+          mkdir -p ~/.local/bin
+          curl -fsSL https://downloads.rclone.org/v1.73.0/rclone-v1.73.0-linux-amd64.zip -o /tmp/rclone.zip
+          unzip -jq /tmp/rclone.zip 'rclone-v1.73.0-linux-amd64/rclone' -d ~/.local/bin
+          chmod +x ~/.local/bin/rclone
+          rm -f /tmp/rclone.zip
 
       - name: Deploy to test
-        run: "rclone sync out/ testsite: --checksum --verbose"
+        run: "~/.local/bin/rclone sync out/ testsite: --checksum --transfers=12 --checkers=16 --verbose"
         env:
           RCLONE_CONFIG_TESTSITE_TYPE: webdav
           RCLONE_CONFIG_TESTSITE_URL: ${{ secrets.RCLONE_TEST_URL }}
@@ -98,7 +114,7 @@ jobs:
 
       - name: Comment success
         if: success()
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             await github.rest.issues.createComment({
@@ -110,7 +126,7 @@ jobs:
 
       - name: Comment failure
         if: failure()
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             await github.rest.issues.createComment({

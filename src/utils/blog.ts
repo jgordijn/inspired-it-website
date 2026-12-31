@@ -148,13 +148,29 @@ export interface BlogPost {
   publish_status?: 'draft' | 'published';
 }
 
+export type BlogPostSummary = Omit<BlogPost, 'content' | 'html'>;
+export type BlogIndexPost = Omit<BlogPost, 'html'>;
+export type BlogPostPageData = Omit<BlogPost, 'content'>;
+
 const BLOG_DIR = path.join(process.cwd(), 'content', 'blog');
+
+let cachedRawPosts: { showDrafts: boolean; posts: BlogIndexPost[] } | null = null;
+const renderedHtmlCache = new Map<string, string>();
 
 export function shouldShowDrafts(): boolean {
   return process.env.SHOW_DRAFTS === 'true';
 }
 
-export function getBlogPosts(): BlogPost[] {
+function loadRawPosts(): BlogIndexPost[] {
+  const showDrafts = shouldShowDrafts();
+  if (
+    process.env.NODE_ENV === 'production' &&
+    cachedRawPosts &&
+    cachedRawPosts.showDrafts === showDrafts
+  ) {
+    return cachedRawPosts.posts;
+  }
+
   if (!fs.existsSync(BLOG_DIR)) {
     return [];
   }
@@ -167,8 +183,6 @@ export function getBlogPosts(): BlogPost[] {
       const filePath = path.join(BLOG_DIR, file);
       const content = fs.readFileSync(filePath, 'utf-8');
       const { data, content: rawContent } = matter(content);
-      let html = markdown.render(rawContent);
-      html = addHeadingIds(html);
       const readingTime = Math.ceil(rawContent.split(/\s+/).length / 200);
 
       return {
@@ -180,57 +194,103 @@ export function getBlogPosts(): BlogPost[] {
         tags: data.tags || [],
         cover: data.cover || null,
         content: rawContent,
-        html,
         readingTime,
         publish_status: data.publish_status || null,
-      } as BlogPost;
+      } as BlogIndexPost;
     })
     .filter((post) => {
-      if (shouldShowDrafts()) {
+      if (showDrafts) {
         return true;
       }
       return post.publish_status !== 'draft';
     })
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
+  if (process.env.NODE_ENV === 'production') {
+    cachedRawPosts = { showDrafts, posts };
+  }
+
   return posts;
 }
 
+function renderPostHtml(slug: string, rawContent: string): string {
+  if (process.env.NODE_ENV === 'production') {
+    const cached = renderedHtmlCache.get(slug);
+    if (cached !== undefined) {
+      return cached;
+    }
+  }
+
+  let html = markdown.render(rawContent);
+  html = addHeadingIds(html);
+
+  if (process.env.NODE_ENV === 'production') {
+    renderedHtmlCache.set(slug, html);
+  }
+
+  return html;
+}
+
+function toSummary(post: BlogIndexPost): BlogPostSummary {
+  const { content: _content, ...summary } = post;
+  return summary;
+}
+
+export function getBlogPostSummaries(): BlogPostSummary[] {
+  return loadRawPosts().map(toSummary);
+}
+
+export function getBlogIndexPosts(): BlogIndexPost[] {
+  return loadRawPosts();
+}
+
+export function getBlogPosts(): BlogPost[] {
+  return loadRawPosts().map((post) => ({
+    ...post,
+    html: renderPostHtml(post.slug, post.content),
+  }));
+}
+
 export function getBlogPost(slug: string): BlogPost | null {
-  const posts = getBlogPosts();
-  return posts.find((post) => post.slug === slug) || null;
+  const post = loadRawPosts().find((p) => p.slug === slug);
+  if (!post) return null;
+  return {
+    ...post,
+    html: renderPostHtml(post.slug, post.content),
+  };
 }
 
 export function getAllBlogSlugs(): string[] {
-  return getBlogPosts().map((post) => post.slug);
+  return loadRawPosts().map((post) => post.slug);
 }
 
-export function getRelatedPosts(slug: string, limit: number = 3): BlogPost[] {
-  const post = getBlogPost(slug);
+export function getRelatedPosts(slug: string, limit: number = 3): BlogPostSummary[] {
+  const allPosts = loadRawPosts();
+  const post = allPosts.find((p) => p.slug === slug);
   if (!post) return [];
 
-  const allPosts = getBlogPosts().filter((p) => p.slug !== slug);
+  const scored = allPosts
+    .filter((p) => p.slug !== slug)
+    .map((p) => {
+      let score = 0;
 
-  const scored = allPosts.map((p) => {
-    let score = 0;
+      // Score based on shared tags
+      const sharedTags = post.tags.filter((tag) => p.tags.includes(tag)).length;
+      score += sharedTags * 10;
 
-    // Score based on shared tags
-    const sharedTags = post.tags.filter((tag) => p.tags.includes(tag)).length;
-    score += sharedTags * 10;
+      // Slightly prefer recent posts
+      const daysDiff = Math.abs(
+        new Date(post.date).getTime() - new Date(p.date).getTime()
+      ) / (1000 * 60 * 60 * 24);
+      score -= daysDiff / 100;
 
-    // Slightly prefer recent posts
-    const daysDiff = Math.abs(
-      new Date(post.date).getTime() - new Date(p.date).getTime()
-    ) / (1000 * 60 * 60 * 24);
-    score -= daysDiff / 100;
-
-    return { post: p, score };
-  });
+      return { post: p, score };
+    });
 
   return scored
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
-    .map((item) => item.post);
+    .map((item) => toSummary(item.post));
 }
 
 // Helper function to generate URL-friendly slug from text
