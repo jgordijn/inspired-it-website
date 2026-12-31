@@ -1,0 +1,77 @@
+.ii-moment {
+	max-width: 640px;
+	margin: auto;
+	padding: 20px;
+	overflow-wrap: anywhere;
+	line-height: 1.55;
+}
+.ii-moment h2 {
+	font-size: 23px;
+	margin: 6px 0 16px;
+	font-weight: 650;
+}
+.ii-moment small {
+	opacity: 0.72;
+}
+.ii-moment fieldset {
+	border: none;
+	margin: 0;
+	padding: 0;
+	min-width: 0;
+}
+.ii-moment textarea,
+.ii-moment article,
+.ii-moment aside {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	font: inherit;
+	color: inherit;
+	background: transparent;
+	border: 1px solid #8886;
+	border-radius: 12px;
+	padding: 14px;
+	resize: vertical;
+}
+.ii-moment article {
+	min-height: 180px;
+}
+.ii-moment aside {
+	margin-top: 16px;
+	background: #29998212;
+}
+.ii-moment p {
+	white-space: pre-wrap;
+	margin: 8px 0;
+}
+.ii-moment div {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin: 12px 0;
+}
+.ii-moment img {
+	max-height: 300px;
+	max-width: 100%;
+	display: block;
+	margin: 10px auto;
+}
+.ii-moment button,
+.ii-moment label {
+	cursor: pointer;
+	background: #8882;
+	border: none;
+	color: inherit;
+	border-radius: 8px;
+	padding: 9px 12px;
+	font: inherit;
+}
+.ii-moment button.publish {
+	background: #087567;
+	color: white;
+	margin-left: auto;
+}
+.ii-moment button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}

@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "inspired.moments",
+	"version": "0.1.0",
+	"title": "Moments",
+	"description": "Schrijf en publiceer een Moment op Inspired IT met optionele AI-taalcheck."
+}
